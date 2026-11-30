@@ -109,6 +109,7 @@ async function fetchLive(domain: string, token: string): Promise<ShopifyProduct[
     const page = json.data.products
     for (const node of page.nodes) {
       const availableVariants = node.variants.nodes.filter(v => v.availableForSale)
+      if (availableVariants.length === 0) continue // skip fully sold-out products
       const sizeOption = availableVariants.flatMap(v =>
         v.selectedOptions.filter(o => /size|taglia|taille/i.test(o.name)).map(o => o.value)
       )
