@@ -32,6 +32,9 @@ export type Product = {
   style_code?: string
   category: Category
   images: string[]
+  price: string
+  currencyCode: string
+  sizes: string[]
 }
 
 export type CollectionItem = {
@@ -110,6 +113,9 @@ export function toProducts(products: ShopifyProduct[]): Product[] {
       style_code,
       category: categorise(product.handle, name),
       images: product.images.length > 0 ? product.images : LOCAL_PHOTOS[product.handle] ?? [],
+      price: product.price,
+      currencyCode: product.currencyCode,
+      sizes: product.sizes,
     }
   })
 }

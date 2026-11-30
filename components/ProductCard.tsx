@@ -235,7 +235,20 @@ export default function ProductCard({
             </span>
             <span className="ml-1 shrink-0 text-[10px] opacity-40">{product.brand}</span>
           </div>
-          {/* Row 2: action links — each has a generous tap target */}
+          {/* Row 2: price + sizes */}
+          {(product.price !== "0" || product.sizes.length > 0) && (
+            <div className="mt-0.5 flex items-baseline justify-between gap-1">
+              {product.price !== "0" && (
+                <span className="text-[11px] opacity-60">
+                  {new Intl.NumberFormat("en-US", { style: "currency", currency: product.currencyCode, maximumFractionDigits: 0 }).format(Number(product.price))}
+                </span>
+              )}
+              {product.sizes.length > 0 && (
+                <span className="text-[10px] opacity-30 truncate">{product.sizes.join(" · ")}</span>
+              )}
+            </div>
+          )}
+          {/* Row 3: action links — each has a generous tap target */}
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0">
             <a
               href={href}

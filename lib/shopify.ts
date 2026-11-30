@@ -20,6 +20,9 @@ export type ShopifyProduct = {
   vendor: string
   title: string
   images: string[]
+  price: string        // e.g. "295.00"
+  currencyCode: string // e.g. "USD"
+  sizes: string[]      // available sizes, e.g. ["S", "M", "L"]
 }
 
 export const SHOPIFY_TAG = "shopify-products"
@@ -34,7 +37,14 @@ const QUERY = `query VirtualStore($after: String) {
       handle
       vendor
       title
+      priceRangeV2 { minVariantPrice { amount currencyCode } }
       media(first: 6) { nodes { ... on MediaImage { image { url } } } }
+      variants(first: 50) {
+        nodes {
+          availableForSale
+          selectedOptions { name value }
+        }
+      }
     }
   }
 }`
@@ -47,7 +57,14 @@ type ProductsPage = {
         handle: string
         vendor: string
         title: string
+        priceRangeV2: { minVariantPrice: { amount: string; currencyCode: string } }
         media: { nodes: { image?: { url: string } | null }[] }
+        variants: {
+          nodes: {
+            availableForSale: boolean
+            selectedOptions: { name: string; value: string }[]
+          }[]
+        }
       }[]
     }
   }
@@ -91,10 +108,18 @@ async function fetchLive(domain: string, token: string): Promise<ShopifyProduct[
     if (!json.data) throw new Error(`Shopify products query failed: ${JSON.stringify(json.errors)}`)
     const page = json.data.products
     for (const node of page.nodes) {
+      const availableVariants = node.variants.nodes.filter(v => v.availableForSale)
+      const sizeOption = availableVariants.flatMap(v =>
+        v.selectedOptions.filter(o => /size|taglia|taille/i.test(o.name)).map(o => o.value)
+      )
+      const sizes = [...new Set(sizeOption)]
       products.push({
         handle: node.handle,
         vendor: node.vendor,
         title: node.title,
+        price: node.priceRangeV2.minVariantPrice.amount,
+        currencyCode: node.priceRangeV2.minVariantPrice.currencyCode,
+        sizes,
         images: node.media.nodes.flatMap((media) => (media.image ? [media.image.url] : [])),
       })
     }
@@ -106,6 +131,9 @@ async function fetchLive(domain: string, token: string): Promise<ShopifyProduct[
 function fromSnapshot(): ShopifyProduct[] {
   return snapshot.products.map((product) => ({
     ...product,
+    price: "0",
+    currencyCode: "USD",
+    sizes: [],
     images: product.images.map((path) => SNAPSHOT_CDN + path),
   }))
 }
