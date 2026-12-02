@@ -15,8 +15,8 @@ function loadCollection(): CollectionItem[] {
   }
 }
 
-export default function VirtualStore({ products }: { products: Product[] }) {
-  const [category, setCategory] = useState("All")
+export default function VirtualStore({ products, initialCategory }: { products: Product[]; initialCategory?: string }) {
+  const [category, setCategory] = useState(initialCategory ?? "All")
   const [brandFilter, setBrandFilter] = useState("All")
   const [collection, setCollection] = useState<CollectionItem[]>([])
   const [showCollection, setShowCollection] = useState(false)
