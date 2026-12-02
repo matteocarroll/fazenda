@@ -6,7 +6,6 @@ export const BRANDS = [
   "Blue Blue Japan",
   "Cale",
   "Ciota",
-  "Deadwood",
   "Erevan",
   "Fortela",
   "Handred",

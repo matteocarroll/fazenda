@@ -67,14 +67,21 @@ export default function VirtualStore({ products }: { products: Product[] }) {
     [collection]
   )
 
+  const ARCHIVE_BRANDS = ["Kuro", "Altea"]
+  const archiveProducts = useMemo(
+    () => products.filter((p) => ARCHIVE_BRANDS.some((b) => p.brand.toLowerCase() === b.toLowerCase())),
+    [products]
+  )
+  const isArchive = category === "Archive"
+
   const tabs = useMemo(
     () => ["All", ...CATEGORIES.filter((c) => products.some((p) => p.category === c))],
     [products]
   )
 
   const inCategory = useMemo(
-    () => (category === "All" ? products : products.filter((p) => p.category === category)),
-    [category, products]
+    () => isArchive ? archiveProducts : (category === "All" ? products : products.filter((p) => p.category === category)),
+    [category, products, isArchive, archiveProducts]
   )
 
   const brands = useMemo(() => {
@@ -84,8 +91,12 @@ export default function VirtualStore({ products }: { products: Product[] }) {
 
   const selectCategory = (next: string) => {
     setCategory(next)
-    const stocked = next === "All" || products.some((p) => p.category === next && p.brand === brandFilter)
-    if (!stocked) setBrandFilter("All")
+    if (next !== "Archive") {
+      const stocked = next === "All" || products.some((p) => p.category === next && p.brand === brandFilter)
+      if (!stocked) setBrandFilter("All")
+    } else {
+      setBrandFilter("All")
+    }
   }
 
   const filtered = useMemo(
@@ -139,6 +150,15 @@ export default function VirtualStore({ products }: { products: Product[] }) {
                 {tab}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => selectCategory("Archive")}
+              aria-current={isArchive}
+              className="whitespace-nowrap text-[12px] transition-opacity"
+              style={{ color: "#722F37", opacity: isArchive ? 1 : 0.5 }}
+            >
+              Archive
+            </button>
           </nav>
           <select
             value={brandFilter}
@@ -167,6 +187,15 @@ export default function VirtualStore({ products }: { products: Product[] }) {
                 {tab}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => selectCategory("Archive")}
+              aria-current={isArchive}
+              className="whitespace-nowrap text-[13px] transition-opacity"
+              style={{ color: "#722F37", opacity: isArchive ? 1 : 0.5 }}
+            >
+              Archive
+            </button>
           </nav>
 
           <span
